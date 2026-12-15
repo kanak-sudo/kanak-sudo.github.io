@@ -156,3 +156,5 @@ This is by no means an exhaustive list, but rather a collection of math books th
 12. **Vinland Saga** dir. by Shūhei Yabuta
 13. **Hajime no Ippo (2000)** dir. by Satoshi Nishimura
 14. **Smoking Behind The Supermarket With You (2026)** dir. by Masato Suzuki and Aoi Mori
+15. **Fool Night (2026)** dir. by Atsushi Yukawa
+16. **Kill Blue (2026)** dir. by Hiro Kaburagi
