@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
+    <meta name="description" content="{{ page.description | default: site.description | escape }}">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="icon" href="{{ '/assets/monogram.svg' | relative_url }}" type="image/svg+xml">
+    <link rel="preload" href="{{ '/assets/inter.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+    {% if page.search %}<script defer src="{{ '/assets/filter.js' | relative_url }}"></script>{% endif %}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      {% if page.url == '/' %}
+        <div class="profile">
+          {% if page.photo %}<img class="portrait" src="{{ page.photo | relative_url }}" width="92" height="92" alt="">{% endif %}
+          <div>
+            <h1>{{ page.display_name | escape }}</h1>
+            <p class="role">{{ page.role | escape }}</p>
+            <a class="address" href="{{ '/' | relative_url }}" aria-label="Home">{{ page.website | escape }}</a>
+          </div>
+        </div>
+      {% else %}
+        <a class="back" href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> {{ site.title | escape }}</a>
+      {% endif %}
+      <nav aria-label="Pages">
+        {% assign pages_in_menu = site.pages | where_exp: "item", "item.order != nil" | sort: "order" %}
+        {% for item in pages_in_menu %}
+          <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+        {% endfor %}
+      </nav>
+    </header>
+
+    <main id="main">
+      <div class="intro">
+        {% if page.url == '/' %}<h2>{{ page.heading | escape }}</h2>{% else %}<h1>{{ page.title | escape }}</h1>{% endif %}
+        {{ content }}
+      </div>
+
+      {% if page.search %}
+        <div class="tools">
+          <div class="search" hidden>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5"/></svg>
+            <input type="search" aria-label="{{ page.search | escape }}" placeholder="{{ page.search | escape }}" autocomplete="off">
+          </div>
+          <nav class="topics" aria-label="Jump to a section">
+            {% for section in page.sections %}
+              <a href="#{{ section.id | default: section.heading | slugify }}">{{ section.heading | escape }}</a>
+            {% endfor %}
+          </nav>
+          <p role="status" hidden></p>
+        </div>
+      {% endif %}
+
+      {% for section in page.sections %}
+        {% assign size = section.items | size %}
+        {% if size > 0 or section.empty %}
+          <section id="{{ section.id | default: section.heading | slugify }}">
+            <h2>{{ section.heading | escape }}</h2>
+            {% if section.intro %}<p class="blurb">{{ section.intro | escape }}</p>{% endif %}
+            {% if size == 0 %}
+              <p class="blurb">{{ section.empty | escape }}</p>
+            {% else %}
+              <ul class="entries{% if section.compact %} compact{% endif %}" role="list">
+                {% for item in section.items %}
+                  <li>
+                    <span class="label">{{ item.label | escape }}</span>
+                    <div>
+                      {% if item.link and item.link != '' %}
+                        {% assign first = item.link | slice: 0 %}
+                        <a class="entry-link" href="{% if first == '/' %}{{ item.link | relative_url | escape }}{% else %}{{ item.link | escape }}{% endif %}">
+                      {% endif %}
+                      <span{% if item.bold %} class="emphasis"{% endif %}>{{ item.title | escape }}</span>{% if item.repeat %} <span aria-label="Revisited">*</span>{% endif %}{% if item.link and item.link != '' %}<svg class="arrow" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M2 8 8 2M2.5 2H8v5.5"/></svg></a>{% endif %}
+                      {% if item.detail %}<p>{{ item.detail | escape }}</p>{% endif %}
+                      {% if item.note %}<p class="note">{{ item.note | escape }}</p>{% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </section>
+        {% endif %}
+      {% endfor %}
+      {% if page.search %}<a class="to-top" href="#main">Back to top ↑</a>{% endif %}
+    </main>
+  </body>
+</html>

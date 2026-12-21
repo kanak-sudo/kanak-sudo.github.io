@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbit — a fractal instrument</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Space+Mono:wght@400;700&display=swap');
+  :root{
+    --ink:#0a0e17; --panel:#111725; --line:#1e2942;
+    --dim:#586184; --txt:#c8d0e6; --bright:#eef2ff;
+    --acc:#7cf0d0; --acc2:#c48bff; --warn:#ff6b8a;
+    --mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --disp:'Fraunces','Times New Roman',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--ink);color:var(--txt);font-family:var(--mono);overflow:hidden}
+  #app{display:grid;grid-template-columns:340px 1fr;height:100vh}
+  @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:26px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+  @media(max-width:760px){aside{border-right:none;border-bottom:1px solid var(--line);max-height:48vh}}
+
+  .brand{line-height:1}
+  .brand h1{font-family:var(--disp);font-weight:600;font-size:34px;color:var(--bright);letter-spacing:-.02em;font-style:italic}
+  .brand p{margin-top:6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+  .field label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .eq{display:flex;align-items:baseline;gap:8px;background:var(--ink);border:1px solid var(--line);border-radius:2px;padding:11px 12px}
+  .eq .lhs{font-family:var(--disp);font-style:italic;color:var(--acc2);font-size:17px;white-space:nowrap}
+  .eq input{flex:1;background:none;border:none;color:var(--bright);font-family:var(--mono);font-size:15px;outline:none;min-width:0}
+  .eq.bad{border-color:var(--warn)}
+  .err{color:var(--warn);font-size:11px;margin-top:6px;min-height:13px;letter-spacing:.02em}
+
+  .presets{display:flex;flex-wrap:wrap;gap:6px}
+  .presets button{background:var(--ink);border:1px solid var(--line);color:var(--txt);font-family:var(--mono);
+    font-size:12px;padding:6px 9px;border-radius:2px;cursor:pointer;transition:.15s}
+  .presets button:hover{border-color:var(--acc);color:var(--bright)}
+
+  .seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .seg button{flex:1;background:var(--ink);border:none;color:var(--dim);font-family:var(--mono);
+    font-size:12px;padding:9px 4px;cursor:pointer;letter-spacing:.04em}
+  .seg button[aria-pressed=true]{background:var(--acc);color:var(--ink);font-weight:700}
+
+  .sl{margin-bottom:2px}
+  .sl .row{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+  .sl .row b{color:var(--acc);font-weight:400}
+  input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--line);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--acc);cursor:pointer;border:2px solid var(--panel)}
+  input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--acc);cursor:pointer;border:2px solid var(--panel)}
+
+  .cparam{background:var(--ink);border:1px solid var(--line);border-radius:2px;padding:12px;font-size:12px}
+  .cparam .lab{color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+  .cparam .val{color:var(--acc2);font-size:14px}
+  .cparam .hint{color:var(--dim);font-size:10px;margin-top:8px;line-height:1.5}
+
+  .roots{background:var(--ink);border:1px solid var(--line);border-radius:2px;padding:11px 12px;font-size:11px;max-height:132px;overflow-y:auto}
+  .roots .rlab{color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .roots .r{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--txt)}
+  .roots .sw{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.2)}
+  .roots .inf{color:var(--dim)}
+
+  .pal{display:flex;gap:6px;flex-wrap:wrap}
+  .pal button{width:32px;height:20px;border:1px solid var(--line);border-radius:2px;cursor:pointer;padding:0}
+  .pal button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+
+  .chk{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--txt);cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--acc);width:15px;height:15px}
+
+  footer{margin-top:auto;font-size:10px;color:var(--dim);line-height:1.6;letter-spacing:.02em;padding-top:6px}
+  footer kbd{background:var(--ink);border:1px solid var(--line);border-radius:2px;padding:1px 5px;font-family:var(--mono);font-size:10px;color:var(--txt)}
+
+  main{position:relative;overflow:hidden;background:#000}
+  canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+  .readout{position:absolute;left:14px;bottom:12px;font-size:11px;color:var(--txt);
+    background:rgba(10,14,23,.72);backdrop-filter:blur(6px);border:1px solid var(--line);
+    border-radius:2px;padding:7px 11px;letter-spacing:.04em;pointer-events:none}
+  .readout span{color:var(--acc)}
+  .fps{position:absolute;right:14px;top:12px;font-size:11px;color:var(--dim);
+    background:rgba(10,14,23,.72);border:1px solid var(--line);border-radius:2px;padding:5px 9px}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="brand"><h1>Orbit</h1><p>a fractal instrument</p></div>
+
+    <div class="field">
+      <label>Iteration map</label>
+      <div class="eq" id="eqbox"><span class="lhs">z&nbsp;&#8614;</span>
+        <input id="expr" value="(2*z^3 + 1)/(3*z^2)" spellcheck="false" autocomplete="off"></div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="field">
+      <label>Try</label>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="field">
+      <label>Coloring</label>
+      <div class="seg" id="mode">
+        <button data-m="basin" aria-pressed="true">Basins</button>
+        <button data-m="julia" aria-pressed="false">Escape</button>
+        <button data-m="mandel" aria-pressed="false">Param</button>
+      </div>
+    </div>
+
+    <div class="field" id="rootwrap">
+      <label>Fixed points</label>
+      <div class="roots" id="roots"><div class="rlab">solving f(z) = z · g(z)</div></div>
+    </div>
+
+    <div class="field" id="cwrap" style="display:none">
+      <label>Constant c</label>
+      <div class="cparam"><div class="lab">value</div><div class="val" id="cval">−0.400 + 0.600 i</div>
+      <div class="hint" id="chint">Shift-drag or double-click the canvas to place c.</div></div>
+    </div>
+
+    <div class="field sl">
+      <div class="row"><span>Detail</span><b id="itLbl">120</b></div>
+      <input type="range" id="iters" min="20" max="800" step="10" value="120">
+    </div>
+
+    <label class="chk" id="glowwrap"><input type="checkbox" id="glow"> Shade basins by convergence speed</label>
+
+    <div class="field">
+      <label>Palette</label>
+      <div class="pal" id="pal"></div>
+    </div>
+
+    <footer>
+      <kbd>scroll</kbd> zoom · <kbd>drag</kbd> pan · <kbd>R</kbd> reset<br>
+      Basin mode: fixed points found exactly (Aberth), colored by which one each orbit reaches. Presets marked ◆ use c — shift-drag to watch basins reorganize.
+    </footer>
+  </aside>
+
+  <main>
+    <canvas id="c"></canvas>
+    <div class="readout" id="readout">center <span id="ctr">0, 0</span> · scale <span id="scl">1.0×</span></div>
+    <div class="fps" id="fps">—</div>
+  </main>
+</div>
+
+<script>
+// ========================= COMPLEX + POLYNOMIAL (CPU, exact-to-double) =========================
+const cx={add:(a,b)=>[a[0]+b[0],a[1]+b[1]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],
+  mul:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],
+  div:(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];},
+  neg:a=>[-a[0],-a[1]],abs:a=>Math.hypot(a[0],a[1])};
+const P={
+  add(a,b){const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push(cx.add(a[i]||[0,0],b[i]||[0,0]));return P.trim(r);},
+  sub(a,b){const n=Math.max(a.length,b.length),r=[];for(let i=0;i<n;i++)r.push(cx.sub(a[i]||[0,0],b[i]||[0,0]));return P.trim(r);},
+  mul(a,b){if(!a.length||!b.length)return[];const r=Array.from({length:a.length+b.length-1},()=>[0,0]);
+    for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)r[i+j]=cx.add(r[i+j],cx.mul(a[i],b[j]));return P.trim(r);},
+  neg(a){return a.map(cx.neg);},
+  trim(a){let n=a.length;while(n>0&&cx.abs(a[n-1])<1e-13)n--;return a.slice(0,n);},
+  eval(a,z){let r=[0,0];for(let i=a.length-1;i>=0;i--)r=cx.add(cx.mul(r,z),a[i]);return r;},
+  deriv(a){const r=[];for(let i=1;i<a.length;i++)r.push(cx.mul(a[i],[i,0]));return r;},
+  degree(a){return P.trim(a).length-1;}
+};
+function tokenize(s){const t=[];const re=/\s*([A-Za-z_]\w*|\d+\.?\d*|\.\d+|\*\*|[+\-*/^(),])\s*/g;let m,last=0;
+  while((m=re.exec(s))!==null){if(m.index!==last)throw new Error("bad character");let x=m[1];if(x==="**")x="^";t.push(x);last=re.lastIndex;}
+  if(last!==s.length)throw new Error("unexpected input");return t;}
+function parseRational(src,cval){
+  const CV=cval||[0,0];
+  const toks=tokenize(src);let pos=0;const peek=()=>toks[pos],next=()=>toks[pos++];
+  const R={add:(a,b)=>({num:P.add(P.mul(a.num,b.den),P.mul(b.num,a.den)),den:P.mul(a.den,b.den)}),
+    sub:(a,b)=>({num:P.sub(P.mul(a.num,b.den),P.mul(b.num,a.den)),den:P.mul(a.den,b.den)}),
+    mul:(a,b)=>({num:P.mul(a.num,b.num),den:P.mul(a.den,b.den)}),
+    div:(a,b)=>({num:P.mul(a.num,b.den),den:P.mul(a.den,b.num)}),
+    neg:a=>({num:P.neg(a.num),den:a.den})};
+  function E(){return A();}
+  function A(){let n=M();while(peek()==="+"||peek()==="-"){const o=next(),r=M();n=o==="+"?R.add(n,r):R.sub(n,r);}return n;}
+  function M(){let n=U();while(peek()==="*"||peek()==="/"){const o=next(),r=U();n=o==="*"?R.mul(n,r):R.div(n,r);}return n;}
+  function U(){if(peek()==="-"){next();return R.neg(U());}if(peek()==="+"){next();return U();}return PW();}
+  function PW(){const b=AT();if(peek()==="^"){next();const e=AT();
+    if(e.den.length!==1||e.num.length>1)throw new Error("exponent must be a nonneg integer");
+    const val=e.num.length?e.num[0][0]:0;
+    if(!Number.isInteger(val)||val<0)throw new Error("exponent must be a nonneg integer");
+    let acc={num:[[1,0]],den:[[1,0]]};for(let k=0;k<val;k++)acc=R.mul(acc,b);return acc;}return b;}
+  function AT(){const t=peek();
+    if(t==="("){next();const e=E();if(next()!==")")throw new Error("missing )");return e;}
+    if(t===undefined)throw new Error("unexpected end");
+    if(/^[A-Za-z_]/.test(t)){next();
+      if(t==="z")return{num:[[0,0],[1,0]],den:[[1,0]]};
+      if(t==="c")return{num:[[CV[0],CV[1]]],den:[[1,0]]};
+      if(t==="i")return{num:[[0,1]],den:[[1,0]]};
+      if(t==="pi")return{num:[[Math.PI,0]],den:[[1,0]]};
+      if(t==="e")return{num:[[Math.E,0]],den:[[1,0]]};
+      throw new Error("basin mode supports z and c only; unknown '"+t+"'");}
+    if(/^[\d.]/.test(t)){next();return{num:[[parseFloat(t),0]],den:[[1,0]]};}
+    throw new Error("unexpected "+t);}
+  const r=E();if(pos!==toks.length)throw new Error("trailing input");
+  return{num:P.trim(r.num),den:P.trim(r.den)};
+}
+function aberthRoots(poly){
+  const a=P.trim(poly),n=P.degree(a);if(n<=0)return[];
+  const ad=P.deriv(a);
+  let Rr=0;for(let i=0;i<n;i++)Rr=Math.max(Rr,Math.pow(cx.abs(a[i])/cx.abs(a[n]),1/(n-i||1)));
+  Rr=Math.max(Rr,0.5);
+  let roots=[];for(let k=0;k<n;k++){const ang=2*Math.PI*k/n+0.4;roots.push([Rr*Math.cos(ang),Rr*Math.sin(ang)]);}
+  for(let it=0;it<300;it++){let mc=0;
+    const nr=roots.map((zk,k)=>{const pz=P.eval(a,zk),dz=P.eval(ad,zk);
+      if(cx.abs(pz)<1e-18)return zk;const ratio=cx.div(pz,dz);let sum=[0,0];
+      for(let j=0;j<n;j++)if(j!==k){const diff=cx.sub(zk,roots[j]);if(cx.abs(diff)>1e-30)sum=cx.add(sum,cx.div([1,0],diff));}
+      const corr=cx.div(ratio,cx.sub([1,0],cx.mul(ratio,sum)));mc=Math.max(mc,cx.abs(corr));return cx.sub(zk,corr);});
+    roots=nr;if(mc<1e-14)break;}
+  return roots;
+}
+function fixedPointsOf(rat){
+  const eq=P.sub(rat.num,P.mul([[0,0],[1,0]],rat.den));
+  const roots=aberthRoots(eq);const uniq=[];
+  for(const r of roots)if(!uniq.some(u=>cx.abs(cx.sub(u,r))<1e-6))uniq.push(r);
+  const dn=P.degree(rat.num),dd=P.degree(rat.den);
+  const infFixed=dn>dd;
+  return{roots:uniq,infFixed,dn,dd};
+}
+
+// ========================= GLSL for escape/param modes (supports c + transcendentals) =========================
+function glslFromExpr(src){
+  const toks=tokenize(src);let pos=0;const peek=()=>toks[pos],next=()=>toks[pos++];
+  const FN=new Set(["sin","cos","tan","exp","log","sqrt","sinh","cosh","tanh"]);
+  const K={pi:"cpi()",e:"ce()",i:"vec2(0.0,1.0)"};
+  function E(){return A();}
+  function A(){let n=M();while(peek()==="+"||peek()==="-"){const o=next(),r=M();n=o==="+"?`cadd(${n},${r})`:`csub(${n},${r})`;}return n;}
+  function M(){let n=U();while(peek()==="*"||peek()==="/"){const o=next(),r=U();n=o==="*"?`cmul(${n},${r})`:`cdiv(${n},${r})`;}return n;}
+  function U(){if(peek()==="-"){next();return `cneg(${U()})`;}if(peek()==="+"){next();return U();}return PW();}
+  function PW(){const b=AT();if(peek()==="^"){next();const e=U();return `cpow(${b},${e})`;}return b;}
+  function AT(){const t=peek();
+    if(t==="("){next();const e=E();if(next()!==")")throw new Error("missing )");return e;}
+    if(t===undefined)throw new Error("unexpected end");
+    if(/^[A-Za-z_]/.test(t)){next();
+      if(FN.has(t)){if(next()!=="(")throw new Error("expected (");const a=E();if(next()!==")")throw new Error("missing )");return `c${t}(${a})`;}
+      if(t==="z")return "z";if(t==="c")return "c";if(t in K)return K[t];
+      throw new Error("unknown name "+t);}
+    if(/^[\d.]/.test(t)){next();return `vec2(${parseFloat(t).toExponential()},0.0)`;}
+    throw new Error("unexpected "+t);}
+  const out=E();if(pos!==toks.length)throw new Error("trailing input");return out;
+}
+
+// ========================= SHADERS =========================
+const VS=`attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const COMMON=`precision highp float;
+uniform vec2 uRes;uniform vec2 uCenter;uniform float uScale;
+uniform vec2 uC;uniform int uIters;uniform int uPalette;
+const float PI=3.141592653589793;
+float sinh_(float x){return 0.5*(exp(x)-exp(-x));}
+float cosh_(float x){return 0.5*(exp(x)+exp(-x));}
+vec2 cadd(vec2 a,vec2 b){return a+b;}vec2 csub(vec2 a,vec2 b){return a-b;}vec2 cneg(vec2 a){return -a;}
+vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 cdiv(vec2 a,vec2 b){float d=b.x*b.x+b.y*b.y;return vec2((a.x*b.x+a.y*b.y)/d,(a.y*b.x-a.x*b.y)/d);}
+vec2 cexp(vec2 a){float e=exp(a.x);return vec2(e*cos(a.y),e*sin(a.y));}
+vec2 clog(vec2 a){return vec2(log(length(a)),atan(a.y,a.x));}
+vec2 cpow(vec2 a,vec2 b){if(length(a)==0.0)return vec2(0.0);return cexp(cmul(b,clog(a)));}
+vec2 csqrt(vec2 a){float r=length(a);return vec2(sqrt((r+a.x)*0.5),sign(a.y+(a.y==0.0?1.0:0.0))*sqrt((r-a.x)*0.5));}
+vec2 csin(vec2 a){return vec2(sin(a.x)*cosh_(a.y),cos(a.x)*sinh_(a.y));}
+vec2 ccos(vec2 a){return vec2(cos(a.x)*cosh_(a.y),-sin(a.x)*sinh_(a.y));}
+vec2 ctan(vec2 a){return cdiv(csin(a),ccos(a));}
+vec2 csinh(vec2 a){return vec2(sinh_(a.x)*cos(a.y),cosh_(a.x)*sin(a.y));}
+vec2 ccosh(vec2 a){return vec2(cosh_(a.x)*cos(a.y),sinh_(a.x)*sin(a.y));}
+vec2 ctanh(vec2 a){return cdiv(csinh(a),ccosh(a));}
+vec2 cpi(){return vec2(PI,0.0);}vec2 ce(){return vec2(2.718281828459045,0.0);}
+vec3 palette(float t,int which){t=clamp(t,0.0,1.0);
+  if(which==0){return vec3(0.5+0.5*cos(6.2831*(t+vec3(0.0,0.15,0.30))))*vec3(0.55,1.0,0.85);}
+  else if(which==1){return mix(vec3(0.02,0.01,0.05),vec3(1.0,0.55,0.2),pow(t,0.7))+vec3(0.25,0.02,0.15)*sin(6.28*t);}
+  else if(which==2){return mix(vec3(0.01,0.02,0.08),vec3(0.75,0.9,1.0),pow(t,0.8));}
+  else{return mix(vec3(0.03,0.02,0.05),vec3(0.78,0.55,1.0),t);}}
+`;
+
+const FS_ESCAPE=COMMON+`
+uniform int uMode;
+vec2 F(vec2 z,vec2 c){return __EXPR__;}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  vec2 p=uCenter+uv*uScale;vec2 z,c;
+  if(uMode==0){z=p;c=uC;}else{z=vec2(0.0);c=p;}
+  float bail=1e4;int n=0;float mag=0.0;
+  for(int i=0;i<2000;i++){if(i>=uIters)break;z=F(z,c);mag=dot(z,z);if(mag>bail){n=i;break;}n=i;}
+  if(mag<=bail){gl_FragColor=vec4(0.02,0.02,0.04,1.0);return;}
+  float sm=float(n)-log2(log(mag)/log(bail))+4.0;float t=pow(sm/float(uIters),0.55);
+  gl_FragColor=vec4(palette(t,uPalette),1.0);
+}`;
+
+const MAXR=12;
+function buildBasinFS(numDeg,denDeg){
+  return COMMON+`
+uniform int uMode;
+uniform vec2 uNum[${numDeg+1}];
+uniform vec2 uDen[${denDeg+1}];
+uniform vec2 uRoots[${MAXR}];
+uniform int uNroots;
+uniform vec3 uRootCol[${MAXR}];
+uniform int uInfFixed;
+uniform vec3 uInfCol;
+uniform int uGlow;
+vec2 evalNum(vec2 z){vec2 r=vec2(0.0);vec2 pw=vec2(1.0,0.0);
+  for(int i=0;i<=${numDeg};i++){r=cadd(r,cmul(uNum[i],pw));pw=cmul(pw,z);}return r;}
+vec2 evalDen(vec2 z){vec2 r=vec2(0.0);vec2 pw=vec2(1.0,0.0);
+  for(int i=0;i<=${denDeg};i++){r=cadd(r,cmul(uDen[i],pw));pw=cmul(pw,z);}return r;}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  vec2 z=uCenter+uv*uScale;
+  int steps=0;bool escaped=false;
+  for(int i=0;i<800;i++){
+    if(i>=uIters)break;
+    vec2 d=evalDen(z);
+    if(length(d)<1e-9){escaped=true;steps=i;break;}
+    z=cdiv(evalNum(z),d);
+    steps=i;
+    if(dot(z,z)>1e8){escaped=true;break;}
+  }
+  float best=1e20;vec3 bestCol=vec3(0.02,0.02,0.04);bool found=false;
+  for(int k=0;k<${MAXR};k++){if(k>=uNroots)break;vec2 dv=z-uRoots[k];float dd=dot(dv,dv);
+    if(dd<best){best=dd;bestCol=uRootCol[k];found=true;}}
+  vec3 col;
+  bool toInf=escaped||best>1.0;
+  if(toInf&&uInfFixed==1){col=uInfCol;}
+  else if(found&&best<=1.0){col=bestCol;}
+  else if(toInf){col=vec3(0.02,0.02,0.04);}
+  else{col=bestCol;}
+  if(uGlow==1){float g=clamp(float(steps)/float(uIters),0.0,1.0);col=col*(0.55+0.6*(1.0-g));}
+  gl_FragColor=vec4(col,1.0);
+}`;
+}
+
+// ========================= WEBGL =========================
+const canvas=document.getElementById("c");
+const gl=canvas.getContext("webgl",{antialias:false});
+if(!gl){document.body.innerHTML="<p style='padding:40px;font-family:monospace'>WebGL unavailable.</p>";}
+let program=null,uni={};
+const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);
+  if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x;}
+function buildProgram(fsrc,unames){
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fsrc));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+  if(program)gl.deleteProgram(program);program=pr;gl.useProgram(pr);
+  const loc=gl.getAttribLocation(pr,"p");gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  uni={};for(const u of unames){let l=gl.getUniformLocation(pr,u);if(l===null)l=gl.getUniformLocation(pr,u+"[0]");uni[u]=l;}
+}
+
+const BASIN_COLS=[[0.96,0.47,0.37],[0.51,0.70,0.60],[0.95,0.80,0.56],[0.30,0.33,0.55],
+  [0.78,0.55,1.0],[0.49,0.94,0.82],[0.98,0.6,0.75],[0.6,0.8,0.98],[0.85,0.85,0.5],[0.5,0.9,0.5],[0.9,0.5,0.5],[0.6,0.6,0.9]];
+
+const state={expr:"(2*z^3 + 1)/(3*z^2)",center:[0,0],scale:3.0,c:[-0.4,0.6],iters:120,
+  mode:"basin",palette:0,glow:false,dpr:Math.min(devicePixelRatio||1,2),rat:null,fp:null};
+
+function resize(){const r=canvas.getBoundingClientRect();
+  canvas.width=Math.max(1,Math.floor(r.width*state.dpr));canvas.height=Math.max(1,Math.floor(r.height*state.dpr));
+  gl.viewport(0,0,canvas.width,canvas.height);}
+let dirty=true;
+
+function flat(coeffs,deg){const out=new Float32Array((deg+1)*2);
+  for(let i=0;i<=deg;i++){const c=coeffs[i]||[0,0];out[2*i]=c[0];out[2*i+1]=c[1];}return out;}
+
+const BASIN_UNAMES=["uRes","uCenter","uScale","uIters","uPalette","uMode","uNum","uDen","uRoots","uNroots","uRootCol","uInfFixed","uInfCol","uGlow"];
+
+// Assign a stable color index to each root by matching to the previous frame's roots,
+// so basin colors don't flicker/swap as c is dragged (Aberth can return roots reordered).
+function assignColorIndices(roots, prev){
+  const idx=new Array(roots.length);const usedCols=new Set();
+  if(prev && prev.roots && prev.colIdx){
+    const takenPrev=new Set();const pairs=[];
+    for(let i=0;i<roots.length;i++)for(let j=0;j<prev.roots.length;j++)
+      pairs.push([cx.abs(cx.sub(roots[i],prev.roots[j])),i,j]);
+    pairs.sort((a,b)=>a[0]-b[0]);
+    for(const [d,i,j] of pairs){
+      if(idx[i]!==undefined||takenPrev.has(j))continue;
+      idx[i]=prev.colIdx[j];takenPrev.add(j);usedCols.add(prev.colIdx[j]);
+    }
+  }
+  let free=0;
+  for(let i=0;i<roots.length;i++)
+    if(idx[i]===undefined){while(usedCols.has(free))free++;idx[i]=free;usedCols.add(free);}
+  return idx;
+}
+
+// Full structural (re)build: parse, solve, build shader program. For expression/mode changes.
+function recompile(){
+  const err=document.getElementById("err"),box=document.getElementById("eqbox");
+  try{
+    if(state.mode==="basin"){
+      const rat=parseRational(state.expr,state.c);
+      const dn=P.degree(rat.num),dd=P.degree(rat.den);
+      const fp=fixedPointsOf(rat);
+      if(fp.roots.length>MAXR)throw new Error(`too many fixed points (${fp.roots.length}); max ${MAXR}`);
+      if(fp.roots.length===0&&!fp.infFixed)throw new Error("no finite fixed points found");
+      fp.colIdx=assignColorIndices(fp.roots,null);
+      state.rat=rat;state.fp=fp;state.basinDeg=[dn,dd];
+      buildProgram(buildBasinFS(dn,dd),BASIN_UNAMES);
+      renderRootList(fp);
+      err.textContent="";box.classList.remove("bad");
+    }else{
+      const g=glslFromExpr(state.expr);
+      buildProgram(FS_ESCAPE.replace("__EXPR__",g),["uRes","uCenter","uScale","uC","uIters","uPalette","uMode"]);
+      err.textContent="";box.classList.remove("bad");
+    }
+    dirty=true;
+  }catch(e){err.textContent=e.message;box.classList.add("bad");}
+}
+
+// Fast path for live c-dragging in basin mode: re-parse with new c, re-solve roots.
+// Rebuilds the shader program ONLY if polynomial degree changed; else just updates uniforms.
+function updateBasinC(){
+  const err=document.getElementById("err");
+  try{
+    const rat=parseRational(state.expr,state.c);
+    const dn=P.degree(rat.num),dd=P.degree(rat.den);
+    const fp=fixedPointsOf(rat);
+    // During a live drag, some c values give a map with no finite fixed points or too many.
+    // Rather than flashing an error and losing the frame, just hold the previous good render.
+    if(fp.roots.length>MAXR||(fp.roots.length===0&&!fp.infFixed)){
+      err.textContent="(no basins at this c — hold)";return;
+    }
+    fp.colIdx=assignColorIndices(fp.roots,state.fp);
+    const degChanged=!state.basinDeg||state.basinDeg[0]!==dn||state.basinDeg[1]!==dd;
+    state.rat=rat;state.fp=fp;state.basinDeg=[dn,dd];
+    if(degChanged)buildProgram(buildBasinFS(dn,dd),BASIN_UNAMES);
+    renderRootList(fp);
+    err.textContent="";
+    dirty=true;
+  }catch(e){err.textContent=e.message;}
+}
+
+function renderRootList(fp){
+  const el=document.getElementById("roots");
+  let h=`<div class="rlab">${fp.roots.length} fixed point${fp.roots.length!==1?"s":""}${fp.infFixed?" + ∞":""}</div>`;
+  fp.roots.forEach((r,i)=>{const col=BASIN_COLS[(fp.colIdx?fp.colIdx[i]:i)%BASIN_COLS.length];
+    const rgb=`rgb(${(col[0]*255)|0},${(col[1]*255)|0},${(col[2]*255)|0})`;
+    const im=r[1]>=0?`+${r[1].toFixed(4)}`:`−${Math.abs(r[1]).toFixed(4)}`;
+    h+=`<div class="r"><span class="sw" style="background:${rgb}"></span>${r[0].toFixed(4)} ${im} i</div>`;});
+  if(fp.infFixed)h+=`<div class="r inf"><span class="sw" style="background:#4a4a55"></span>∞ (attracts to infinity)</div>`;
+  el.innerHTML=h;
+}
+
+function draw(){
+  gl.uniform2f(uni.uRes,canvas.width,canvas.height);
+  gl.uniform2f(uni.uCenter,state.center[0],state.center[1]);
+  gl.uniform1f(uni.uScale,state.scale);
+  gl.uniform1i(uni.uIters,state.iters);
+  gl.uniform1i(uni.uPalette,state.palette);
+  if(state.mode==="basin"){
+    gl.uniform1i(uni.uMode,2);
+    const rat=state.rat,fp=state.fp,dn=P.degree(rat.num),dd=P.degree(rat.den);
+    gl.uniform2fv(uni.uNum,flat(rat.num,dn));
+    gl.uniform2fv(uni.uDen,flat(rat.den,dd));
+    const nr=fp.roots.length;
+    const rootsFlat=new Float32Array(MAXR*2),colFlat=new Float32Array(MAXR*3);
+    for(let i=0;i<nr;i++){rootsFlat[2*i]=fp.roots[i][0];rootsFlat[2*i+1]=fp.roots[i][1];
+      const ci=(fp.colIdx?fp.colIdx[i]:i)%BASIN_COLS.length;const c=BASIN_COLS[ci];
+      colFlat[3*i]=c[0];colFlat[3*i+1]=c[1];colFlat[3*i+2]=c[2];}
+    gl.uniform2fv(uni.uRoots,rootsFlat);gl.uniform1i(uni.uNroots,nr);gl.uniform3fv(uni.uRootCol,colFlat);
+    gl.uniform1i(uni.uInfFixed,fp.infFixed?1:0);gl.uniform3f(uni.uInfCol,0.29,0.29,0.34);
+    gl.uniform1i(uni.uGlow,state.glow?1:0);
+  }else{
+    gl.uniform2f(uni.uC,state.c[0],state.c[1]);
+    gl.uniform1i(uni.uMode,state.mode==="julia"?0:1);
+  }
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+let fpsT=performance.now(),fpsN=0;
+function loop(){if(dirty){draw();dirty=false;fpsN++;const now=performance.now();
+  if(now-fpsT>500){document.getElementById("fps").textContent=Math.round(1000*fpsN/(now-fpsT))+" fps";fpsT=now;fpsN=0;}}
+  requestAnimationFrame(loop);}
+
+function updateReadout(){
+  document.getElementById("ctr").textContent=state.center.map(v=>v.toFixed(3)).join(", ");
+  document.getElementById("scl").textContent=(3.0/state.scale).toFixed(2)+"×";
+  const s=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(3);
+  document.getElementById("cval").innerHTML=state.c[0].toFixed(3).replace("-","−")+" "+s(state.c[1])+" i";
+}
+
+function screenToPlane(mx,my){const r=canvas.getBoundingClientRect();
+  const px=(mx-r.left)*state.dpr,py=(my-r.top)*state.dpr;
+  const uvx=(px-0.5*canvas.width)/canvas.height,uvy=(0.5*canvas.height-py)/canvas.height;
+  return[state.center[0]+uvx*state.scale,state.center[1]+uvy*state.scale];}
+let dragging=false,dragStart=null,centerStart=null;
+canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);dragging=true;dragStart=[e.clientX,e.clientY];centerStart=[...state.center];});
+function exprUsesC(){return /(^|[^A-Za-z_])c([^A-Za-z0-9_]|$)/.test(state.expr);}
+canvas.addEventListener("pointermove",e=>{if(!dragging)return;
+  if(state.mode==="julia"&&e.shiftKey){state.c=screenToPlane(e.clientX,e.clientY);updateReadout();dirty=true;return;}
+  if(state.mode==="basin"&&e.shiftKey&&exprUsesC()){state.c=screenToPlane(e.clientX,e.clientY);updateReadout();updateBasinC();return;}
+  const dx=(e.clientX-dragStart[0])*state.dpr/canvas.height,dy=(e.clientY-dragStart[1])*state.dpr/canvas.height;
+  state.center=[centerStart[0]-dx*state.scale,centerStart[1]+dy*state.scale];updateReadout();dirty=true;});
+canvas.addEventListener("pointerup",()=>dragging=false);
+canvas.addEventListener("wheel",e=>{e.preventDefault();const b=screenToPlane(e.clientX,e.clientY);
+  state.scale*=Math.exp(e.deltaY*0.0012);const a=screenToPlane(e.clientX,e.clientY);
+  state.center[0]+=b[0]-a[0];state.center[1]+=b[1]-a[1];updateReadout();dirty=true;},{passive:false});
+canvas.addEventListener("dblclick",e=>{
+  if(state.mode==="julia"){state.c=screenToPlane(e.clientX,e.clientY);updateReadout();dirty=true;}
+  else if(state.mode==="basin"&&exprUsesC()){state.c=screenToPlane(e.clientX,e.clientY);updateReadout();updateBasinC();}});
+window.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R"){state.center=[0,0];state.scale=3.0;updateReadout();dirty=true;}});
+
+const exprEl=document.getElementById("expr");
+exprEl.addEventListener("input",()=>{state.expr=exprEl.value;recompile();updateCPanel();});
+const presets=[
+  ["Newton z³−1","(2*z^3 + 1)/(3*z^2)"],
+  ["Newton z⁴−1","(3*z^4 + 1)/(4*z^3)"],
+  ["z²/(z²+1)","z^2/(z^2 + 1)"],
+  ["Newton z⁵−1","(4*z^5 + 1)/(5*z^4)"],
+  ["◆ Newton z³+cz−1","(2*z^3 - c*z + 1)/(3*z^2 + c)"],
+  ["◆ Newton z³+c","(2*z^3 - c)/(3*z^2)"],
+  ["◆ (z²+c)/(2z)","(z^2 + c)/(2*z)"],
+];
+const pc=document.getElementById("presets");
+presets.forEach(([lbl,ex])=>{const b=document.createElement("button");b.textContent=lbl;
+  b.onclick=()=>{state.expr=ex;exprEl.value=ex;if(state.mode!=="basin")setMode("basin");else{recompile();updateCPanel();}};pc.appendChild(b);});
+
+function updateCPanel(){
+  // c panel shows in julia mode always, and in basin mode when the expression contains c
+  const show = state.mode==="julia" || (state.mode==="basin" && exprUsesC());
+  document.getElementById("cwrap").style.display = show?"":"none";
+  const hint=document.getElementById("chint");
+  if(state.mode==="basin") hint.innerHTML="Shift-drag or double-click the canvas to move c. Fixed points re-solve live.";
+  else hint.innerHTML="Shift-drag or double-click the canvas to place c.";
+}
+function setMode(m){state.mode=m;
+  [...document.getElementById("mode").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  document.getElementById("rootwrap").style.display=m==="basin"?"":"none";
+  document.getElementById("glowwrap").style.display=m==="basin"?"":"none";
+  if(m!=="basin"){state.center=[0,0];state.scale=3.0;}
+  updateReadout();recompile();updateCPanel();}
+document.getElementById("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);});
+
+const iters=document.getElementById("iters");
+iters.addEventListener("input",()=>{state.iters=+iters.value;document.getElementById("itLbl").textContent=iters.value;dirty=true;});
+document.getElementById("glow").addEventListener("change",e=>{state.glow=e.target.checked;dirty=true;});
+
+const palColors=["linear-gradient(90deg,#0b2,#7fe)","linear-gradient(90deg,#301,#f83)","linear-gradient(90deg,#013,#bef)","linear-gradient(90deg,#102,#c8f)"];
+const palEl=document.getElementById("pal");
+["aurora","ember","ice","violet"].forEach((n,i)=>{const b=document.createElement("button");b.style.background=palColors[i];b.title=n;
+  b.setAttribute("aria-pressed",i===0);b.onclick=()=>{state.palette=i;[...palEl.children].forEach((x,j)=>x.setAttribute("aria-pressed",j===i));dirty=true;};palEl.appendChild(b);});
+
+function boot(){resize();setMode("basin");updateReadout();loop();}
+window.addEventListener("resize",()=>{resize();dirty=true;});
+boot();
+</script>
+</body>
+</html>

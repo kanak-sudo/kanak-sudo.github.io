@@ -1,51 +1,66 @@
-# Academic Pages
+# Kanak Dhotre
 
-![pages-build-deployment](https://github.com/academicpages/academicpages.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)
+[kanak-sudo.github.io](https://kanak-sudo.github.io/) runs on GitHub Pages. Edit a file below, then choose **Commit changes**. Saving to `master` publishes the change. If you choose a new branch, merge its pull request to publish. Check the [Pages build](https://github.com/kanak-sudo/kanak-sudo.github.io/actions) if an edit does not appear.
 
-Academic Pages is a Github Pages template for academic websites.
+## Edit a page
 
-# Getting Started
+| What to change | Open the GitHub editor |
+| --- | --- |
+| Profile, About, journey, publications, talks, posters, projects and contact | [index.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/index.md) |
+| Films, series, documentaries and animation | [movies.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/movies.md) |
+| Books, mathematics, essays and short stories | [books.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/books.md) |
+| Notes, PDFs and question papers | [notes.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/notes.md) |
+| Useful links | [links.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/links.md) |
+| Photography and design | [portfolio.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/portfolio.md) |
+| Julia sets talk and links | [julia-sets.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/julia-sets.md) |
+| CDynamics web app | [cdynamics/index.html](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/cdynamics/index.html) |
 
-1. Register a GitHub account if you don't have one and confirm your e-mail (required!)
-1. Click the "Use this template" button in the top right.
-1. On the "New repository" page, enter your repository name as "[your GitHub username].github.io", which will also be your website's URL.
-1. Set site-wide configuration and add your content.
-1. Upload any files (like PDFs, .zip files, etc.) to the `files/` directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.
-1. Check status by going to the repository settings, in the "GitHub pages" section
-1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
+The part between the two `---` lines holds the page settings and lists. The text after the second line is the introduction, written in Markdown. On the homepage this is the About paragraph.
 
-See more info at https://academicpages.github.io/
+**Add an item** by copying one entire block under `items:`, including its dash. Keep the indentation. Edit it in place, move it to reorder the list, or delete just that block. The page follows the order of the file. Quote text containing a colon or a # sign. Use spaces for indentation.
 
-## Running Locally
+```yaml
+  - heading: Talks and Posters
+    items:
+      - label: "2026"
+        title: "Title of the poster"
+        detail: "Poster · Conference, city"
+        link: /files/poster.pdf
+```
 
-When you are initially working your website, it is very useful to be able to preview the changes locally before pushing them to GitHub. To work locally you will need to:
+Only the title is required. The label appears at the left. The detail appears below the title. Leave out `link` for plain text. Use `bold: true` for emphasis, `repeat: true` for an asterisk, or `note` for an extra sentence. Remove the whole section to hide it, or keep `empty` to show a message until it has entries.
 
-1. Clone the repository and made updates as detailed above.
-1. Make sure you have ruby-dev, bundler, and nodejs installed
-    
-    On most Linux distribution and [Windows Subsystem Linux](https://learn.microsoft.com/en-us/windows/wsl/about) the command is:
-    ```bash
-    sudo apt install ruby-dev ruby-bundler nodejs
-    ```
-    On MacOS the commands are:
-    ```bash
-    brew install ruby
-    brew install node
-    gem install bundler
-    ```
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-1. Run `jekyll serve -l -H localhost` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
+## Add a PDF
 
-If you are running on Linux it may be necessary to install some additional dependencies prior to being able to run locally: `sudo apt install build-essential gcc make`
+1. [Upload the PDF to files](https://github.com/kanak-sudo/kanak-sudo.github.io/upload/master/files) using a short filename such as `algebra-2026.pdf`. Anything you upload here is public.
+2. Open the notes editor above. Copy the sample lines under Notes or Question papers, remove the leading `# ` from each copied line and keep the spacing aligned. Use `link: /files/algebra-2026.pdf`.
+3. Commit and follow the link on the published page. Removing an entry hides the link. Remove the PDF from the files folder as well to stop serving the file.
 
-# Maintenance
+## Add a page
 
-Bug reports and feature requests to the template should be [submitted via GitHub](https://github.com/academicpages/academicpages.github.io/issues/new/choose). For questions concerning how to style the template, please feel free to start a [new discussion on GitHub](https://github.com/academicpages/academicpages.github.io/discussions).
+Choose **Add file → Create new file** at the repository root. Name the file, for example, `music.md`. Start with this content and commit.
 
-This repository was forked (then detached) by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), which is © 2016 Michael Rose and released under the MIT License (see LICENSE.md). It is currently being maintained by [Robert Zupko](https://github.com/rjzupkoii) and additional maintainers would be welcomed.
+```yaml
+---
+layout: profile
+title: Music
+order: 4
+permalink: /music/
+sections:
+  - heading: Albums
+    items:
+      - title: "Album name"
+        label: "2026"
+        detail: "Artist"
+---
 
-## Bugfixes and enhancements
+A few albums I’ve enjoyed.
+```
 
-If you have bugfixes and enhancements that you would like to submit as a pull request, you will need to [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) this repository as opposed to using it as a template. This will also allow you to [synchronize your copy](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork) of template to your fork as well.
+An `order` number automatically puts a page in the header. Remove the number and its key to keep a page accessible only by link. To enable the same search used for Books and Movies, add `search: "Search by artist or title"` above `sections`.
 
-Unfortunately, one logistical issue with a template theme like Academic Pages that makes it a little tricky to get bug fixes and updates to the core theme. If you use this template and customize it, you will probably get merge conflicts if you attempt to synchronize. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch.
+The portrait is [assets/kanak.png](assets/kanak.png). Replace it with a square image or change `photo` in the homepage. Keep the temporary Orbit app at `cdynamics/index.html` when replacing the app so existing links work. The previous combined list lives at [archive.md](archive.md) and directs visitors to the two new lists.
+
+## Local preview
+
+With Ruby and Bundler installed, run `bundle install` followed by `bundle exec jekyll serve`. Open the address shown in the terminal. The shared template lives in [the profile layout](_layouts/profile.html), with [styles](assets/site.css) and [search](assets/filter.js). The [Inter font license](assets/inter-license.txt) accompanies the local font.
