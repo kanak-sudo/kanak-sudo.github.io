@@ -19,47 +19,43 @@ sections:
       - label: "2024 — Now"
         title: PhD Student
         detail: Ahmedabad University, India
-        link: https://ahduni.edu.in/
-        bold: true
+        <!-- link: https://ahduni.edu.in/
+        bold: true -->
 
       - label: "Jan–Aug 2023"
         title: Full-Stack Developer & Designer
         detail: 99x Studio, Bangalore
-        bold: true
+        <!-- bold: true -->
 
-      - label: "2022 — 2023"
+      - label: "Winter Semester 2022"
         title: Visiting Faculty
         detail: Department of Mathematics, ICT Mumbai
-        link: https://www.ictmumbai.edu.in/
+        <!-- link: https://www.ictmumbai.edu.in/ -->
 
       - label: "2020 — 2022"
-        title: MSc in Mathematics
+        title: M.Sc Mathematics
         detail: Institute of Chemical Technology, Mumbai
-        link: https://www.ictmumbai.edu.in/
+        <!-- link: https://www.ictmumbai.edu.in/ -->
 
       - label: "2017 — 2020"
-        title: BSc in Mathematics
+        title: B.Sc Mathematics
         detail: University of Mumbai
-        link: https://mu.ac.in/
+        <!-- link: https://mu.ac.in/ -->
 
   - heading: Publications
     items:
-      - label: "2026"
-        title: Fourier expansions of Eisenstein series
-        detail: In preparation
+      - label: "2027"
+        title: Some Results on GL(2) Eisenstein Series with Characters
+        detail: In Preparation
 
   - heading: Talks and Posters
     id: talks
     items:
-      # Replace this example with a poster title, event and PDF when ready.
-      - label: "2026"
-        title: Eisenstein series and their Fourier coefficients
-        detail: Poster · Sample entry
 
       - label: "27 Jul 2022"
         title: Visualizing Julia Sets
         detail: Invited talk · SageDays 114, IMSc Chennai
-        link: /talks/2022-IMSc-Talk/
+        link: https://wiki.sagemath.org/days114
 
   - heading: Projects
     items:
