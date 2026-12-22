@@ -20,7 +20,11 @@
   function updateRows() {
     const main = document.querySelector('main');
     main.classList.add('measuring');
-    const needed = rows.map(({ li, record, note }) => note || record.scrollWidth > li.clientWidth);
+    // Test wrapping directly. Pixel-rounded scroll widths can hide a partial
+    // pixel of overflow and leave a single word on the next line.
+    const needed = rows.map(({ record, note }) =>
+      note || record.getBoundingClientRect().height > parseFloat(getComputedStyle(record).lineHeight) + 1
+    );
     main.classList.remove('measuring');
     rows.forEach(({ li, record, button, setOpen }, i) => {
       if (needed[i] && !button.isConnected) {

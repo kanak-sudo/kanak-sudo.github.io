@@ -174,11 +174,13 @@ h2 + .prose, .blurb { margin-top: var(--s1); }
   border-width: 0 1px 1px 0;
   transform: rotate(45deg);
 }
-.expand[aria-expanded="false"] .record, .measuring .record {
+.expand[aria-expanded="false"] .record {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.measuring .expand { padding-right: 0; }
+.measuring .expand[aria-expanded] .record { white-space: normal; }
 .expand[aria-expanded="true"]::after { top: var(--s3); transform: rotate(225deg); }
 .expand:hover .work { text-decoration: underline; text-underline-offset: var(--s1); }
 .to-top { display: inline-block; font-size: var(--ui); color: var(--body); }
