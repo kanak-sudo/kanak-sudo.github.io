@@ -1,24 +1,20 @@
 ---
 layout: profile
 title: Notes & PDFs
-order: 3
+order: 2
 permalink: /notes/
-description: Mathematics notes and past question papers.
-sections:
-  - heading: Notes
-    empty: I’ll post my mathematics notes here.
-    items:
-      # - label: "2026"
-      #   title: "Your note title"
-      #   detail: "Optional description"
-      #   link: /files/your-notes.pdf
-
-  - heading: Question papers
-    empty: Past question papers will be available here.
-    items:
-      # - label: "2026"
-      #   title: "Course or exam name"
-      #   link: /files/your-paper.pdf
+description: Course notes, question papers, assignments and other mathematical resources.
 ---
 
-I also keep a list of [mathematical articles, notes and tools](/resources/) that I use.
+## Notes
+
+1. In 2025, I scribed for MAT515: Combinatorics. I’ll add my notes here soon.
+2. Here are the [notes for MAT315: Combinatorial Enumeration](https://github.com/kanak-sudo/MAT315Notes/blob/main/chapter.pdf), a course taught by Manjil Saikia in 2024.
+
+## Question papers and assignments
+
+I’ll add question papers and assignments here as they become available.
+
+## Misc.
+
+1. I keep a list of [mathematical articles, lecture notes and tools](/resources/) that I use.

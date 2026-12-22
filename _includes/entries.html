@@ -1,0 +1,18 @@
+<ul class="entries{% if section.compact %} compact{% endif %}" role="list">
+  {% for item in section.items %}
+    <li>
+      <span class="label">{{ item.label | escape }}</span>
+      <div>
+        {% capture title %}<span{% if item.bold %} class="emphasis"{% endif %}>{{ item.title | escape }}</span>{% endcapture %}
+        {% if item.link and item.link != '' %}
+          {% assign first = item.link | slice: 0 %}
+          <a class="entry-link" href="{% if first == '/' %}{{ item.link | relative_url | escape }}{% else %}{{ item.link | escape }}{% endif %}">{{ title }}<svg class="arrow" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M2 8 8 2M2.5 2H8v5.5"/></svg></a>
+        {% else %}
+          {{ title }}
+        {% endif %}
+        {% if item.detail %}<p>{{ item.detail | escape }}</p>{% endif %}
+        {% if item.note %}<p class="note">{{ item.note | escape }}</p>{% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ul>

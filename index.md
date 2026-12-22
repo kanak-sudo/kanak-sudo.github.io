@@ -67,10 +67,6 @@ sections:
         title: CDynamics
         link: /cdynamics/
 
-      - label: "2017 — 2022"
-        title: Photography and design
-        link: /photography/
-
   - heading: Contact
     compact: true
     items:

@@ -7,15 +7,45 @@
 | What to change | Open the GitHub editor |
 | --- | --- |
 | Profile, About, journey, publications, talks, posters, projects and contact | [index.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/index.md) |
-| Films, series, documentaries and animation | [movies.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/movies.md) |
-| Books, mathematics, essays and short stories | [books.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/books.md) |
-| Notes, PDFs and question papers | [notes.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/notes.md) |
+| Movies, series, animation, books, essays and stories | [movies-and-books.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/movies-and-books.md) |
+| Notes, question papers, assignments and miscellaneous links | [notes.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/notes.md) |
 | Useful links | [links.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/links.md) |
 | Photography and design | [portfolio.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/portfolio.md) |
 | Julia sets talk and links | [julia-sets.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/julia-sets.md) |
-| CDynamics web app | [cdynamics/index.html](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/cdynamics/index.html) |
+| CDynamics project page | [cdynamics.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/cdynamics.md) |
+| Orbit web app | [cdynamics/orbit/index.html](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/cdynamics/orbit/index.html) |
 
-The part between the two `---` lines holds the page settings and lists. The text after the second line is the introduction, written in Markdown. On the homepage this is the About paragraph.
+The part between the two `---` lines holds page settings and structured lists. The rest is ordinary Markdown. The homepage About paragraph is at the bottom of the file.
+
+## Add a note or paper
+
+1. [Upload the PDF to files](https://github.com/kanak-sudo/kanak-sudo.github.io/upload/master/files). Choose a short name such as `mat515.pdf`. This is a public repository.
+2. [Edit the notes page](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/notes.md). Put your sentence below the appropriate heading, leaving a blank line after the heading. Replace any temporary text. The list numbers are calculated automatically.
+
+   ```markdown
+   ## Notes
+
+   1. In 2025, I scribed for MAT515: Combinatorics. Here are [my notes](/files/mat515.pdf).
+   2. Here are [some more notes](/files/another-file.pdf).
+   ```
+
+3. Commit the changes. To remove an item, delete its line. To stop serving the PDF, remove it from the files folder as well.
+
+## Change a movie or book
+
+Edit [the combined list](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/movies-and-books.md). Copy an entry into the section you want, change its values, move the block to reorder it, or delete it to remove the entry. Keep the indentation. Every field after `title` is optional.
+
+```yaml
+      - title: "Awakenings"
+        label: "1990"
+        detail: "Penny Marshall"
+        repeat: true
+        note: "A short comment about the film."
+```
+
+The year and credit appear alongside the title. Set `repeat: true` to add an asterisk. Readers can expand entries with a comment or a long credit. The older /movies/ and /books/ addresses forward to the corresponding sections.
+
+## Edit the homepage and other lists
 
 **Add an item** by copying one entire block under `items:`, including its dash. Keep the indentation. Edit it in place, move it to reorder the list, or delete just that block. The page follows the order of the file. Quote text containing a colon or a # sign. Use spaces for indentation.
 
@@ -28,13 +58,7 @@ The part between the two `---` lines holds the page settings and lists. The text
         link: /files/poster.pdf
 ```
 
-Only the title is required. The label appears at the left. The detail appears below the title. Leave out `link` for plain text. Use `bold: true` for emphasis, `repeat: true` for an asterisk, or `note` for an extra sentence. Remove the whole section to hide it, or keep `empty` to show a message until it has entries.
-
-## Add a PDF
-
-1. [Upload the PDF to files](https://github.com/kanak-sudo/kanak-sudo.github.io/upload/master/files) using a short filename such as `algebra-2026.pdf`. Anything you upload here is public.
-2. Open the notes editor above. Copy the sample lines under Notes or Question papers, remove the leading `# ` from each copied line and keep the spacing aligned. Use `link: /files/algebra-2026.pdf`.
-3. Commit and follow the link on the published page. Removing an entry hides the link. Remove the PDF from the files folder as well to stop serving the file.
+The label appears at the left. The detail appears below the title. Leave out `link` for plain text. Use `bold: true` for emphasis. The regular pages use Inter and the same shared layout. CDynamics has both a navigation link and an entry in Projects. Photography & Design is a separate page.
 
 ## Add a page
 
@@ -44,7 +68,7 @@ Choose **Add file → Create new file** at the repository root. Name the file, f
 ---
 layout: profile
 title: Music
-order: 4
+order: 5
 permalink: /music/
 sections:
   - heading: Albums
@@ -57,10 +81,10 @@ sections:
 A few albums I’ve enjoyed.
 ```
 
-An `order` number automatically puts a page in the header. Remove the number and its key to keep a page accessible only by link. To enable the same search used for Books and Movies, add `search: "Search by artist or title"` above `sections`.
+An `order` number automatically puts a page in the header. Remove the number and its key to keep a page accessible only by link.
 
-The portrait is [assets/kanak.png](assets/kanak.png). Replace it with a square image or change `photo` in the homepage. Keep the temporary Orbit app at `cdynamics/index.html` when replacing the app so existing links work. The previous combined list lives at [archive.md](archive.md) and directs visitors to the two new lists.
+The portrait is [assets/kanak.png](assets/kanak.png). Replace it with a square image or change `photo` on the homepage. To replace Orbit without breaking links, keep the app at `cdynamics/orbit/index.html`.
 
 ## Local preview
 
-With Ruby and Bundler installed, run `bundle install` followed by `bundle exec jekyll serve`. Open the address shown in the terminal. The shared template lives in [the profile layout](_layouts/profile.html), with [styles](assets/site.css) and [search](assets/filter.js). The [Inter font license](assets/inter-license.txt) accompanies the local font.
+With Ruby and Bundler installed, run `bundle install` followed by `bundle exec jekyll serve`. Open the address shown in the terminal. The [shared template](_layouts/profile.html) uses [site styles](assets/site.css) and [navigation and theme controls](assets/site.js). [Inter is bundled locally](assets/inter-license.txt).

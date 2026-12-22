@@ -1,0 +1,8 @@
+<ul class="catalogue" role="list">
+  {% for item in section.items %}
+    <li>
+      <span class="record"><span class="work">{{ item.title | escape }}{% if item.repeat %}*{% endif %}</span>{% if item.label %} <span class="year">({{ item.label | escape }})</span>{% endif %}{% if item.detail %}<span class="credit"> — {{ item.detail | escape }}</span>{% endif %}</span>
+      {% if item.note %}<p class="note" id="{{ section.heading | slugify }}-note-{{ forloop.index }}">{{ item.note | escape }}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>

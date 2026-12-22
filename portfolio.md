@@ -1,6 +1,7 @@
 ---
 layout: profile
-title: Photography and design
+title: Photography & Design
+order: 3
 permalink: /photography/
 redirect_from:
   - /Portfolio/
