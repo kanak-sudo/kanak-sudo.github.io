@@ -19,34 +19,41 @@ sections:
       - label: "2024 — Now"
         title: PhD Student
         detail: Ahmedabad University, India
-        <!-- link: https://ahduni.edu.in/
-        bold: true -->
+        # link: https://ahduni.edu.in/
 
       - label: "Jan–Aug 2023"
         title: Full-Stack Developer & Designer
         detail: 99x Studio, Bangalore
-        <!-- bold: true -->
 
       - label: "Winter Semester 2022"
         title: Visiting Faculty
         detail: Department of Mathematics, ICT Mumbai
-        <!-- link: https://www.ictmumbai.edu.in/ -->
+        # link: https://www.ictmumbai.edu.in/
 
       - label: "2020 — 2022"
         title: M.Sc Mathematics
         detail: Institute of Chemical Technology, Mumbai
-        <!-- link: https://www.ictmumbai.edu.in/ -->
+        # link: https://www.ictmumbai.edu.in/
 
       - label: "2017 — 2020"
         title: B.Sc Mathematics
         detail: University of Mumbai
-        <!-- link: https://mu.ac.in/ -->
+        # link: https://mu.ac.in/
 
   - heading: Publications
     items:
       - label: "2027"
         title: Some Results on GL(2) Eisenstein Series with Characters
         detail: In Preparation
+        bold: true
+
+      - label: "2024"
+        title: "Structural colouration in Drosophila wings is thermally plastic and exhibits ecological variation"
+        authors: "D. Garg, K. Dhotre, H. V. Mayekar, R. Singh Grewal and S. Rajpurohit"
+        detail: "Frontiers in Ecology and Evolution, vol. 12, article 1454212"
+        link: https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2024.1454212/full
+        bold: true
+        remark: "I do not work in the field of ecology."
 
   - heading: Talks and Posters
     id: talks
@@ -54,6 +61,7 @@ sections:
 
       - label: "27 Jul 2022"
         title: Visualizing Julia Sets
+        bold: true
         detail: Invited talk · SageDays 114, IMSc Chennai
         link: https://wiki.sagemath.org/days114
 
@@ -61,6 +69,7 @@ sections:
     items:
       - label: "2022"
         title: CDynamics
+        bold: true
         link: /cdynamics/
 
   - heading: Contact

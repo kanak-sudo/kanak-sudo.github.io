@@ -43,7 +43,7 @@ Edit [the combined list](https://github.com/kanak-sudo/kanak-sudo.github.io/edit
         note: "A short comment about the film."
 ```
 
-The year and credit appear alongside the title. Set `repeat: true` to add an asterisk. Readers can expand entries with a comment or a long credit. The older /movies/ and /books/ addresses forward to the corresponding sections.
+Each section numbers its entries automatically, starting at 1. The year and credit appear alongside the title. Set `repeat: true` to add an asterisk. Readers can expand entries with a comment or a long credit. The older /movies/ and /books/ addresses forward to the corresponding sections.
 
 ## Edit the homepage and other lists
 
@@ -58,7 +58,7 @@ The year and credit appear alongside the title. Set `repeat: true` to add an ast
         link: /files/poster.pdf
 ```
 
-The label appears at the left. The detail appears below the title. Leave out `link` for plain text. Use `bold: true` for emphasis. The regular pages use Inter and the same shared layout. CDynamics has both a navigation link and an entry in Projects. Photography & Design is a separate page.
+The label appears at the left. The detail appears below the title. Leave out `link` for plain text. Use `bold: true` for emphasis. Remove that line for regular text. To temporarily disable a field, put `# ` before the field name. For publications, `authors` adds the byline and `remark` adds an optional remark below the journal information. The regular pages use Inter and the same shared layout. CDynamics has both a navigation link and an entry in Projects. Photography & Design is a separate page.
 
 ## Add a page
 

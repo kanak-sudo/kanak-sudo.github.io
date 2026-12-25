@@ -10,7 +10,9 @@
         {% else %}
           {{ title }}
         {% endif %}
-        {% if item.detail %}<p>{{ item.detail | escape }}</p>{% endif %}
+        {% if item.authors %}<p class="authors">{{ item.authors | escape }}</p>{% endif %}
+        {% if item.detail %}<p class="detail">{{ item.detail | escape }}</p>{% endif %}
+        {% if item.remark %}<p class="note remark"><em>Remark.</em> {{ item.remark | escape }}</p>{% endif %}
         {% if item.note %}<p class="note">{{ item.note | escape }}</p>{% endif %}
       </div>
     </li>
