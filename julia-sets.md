@@ -8,8 +8,8 @@ sections:
     compact: true
     items:
       - label: Web app
-        title: Open Orbit
-        link: /cdynamics/orbit/
+        title: CDynamics
+        link: /cdynamics/#explorer
       - label: Python
         title: Original package on GitHub
         link: https://github.com/kanak-sudo/CDynamics

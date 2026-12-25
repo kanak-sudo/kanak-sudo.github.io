@@ -1,0 +1,96 @@
+<section id="explorer" aria-label="Interactive complex dynamics">
+  <noscript><p>Enable JavaScript to plot a map.</p></noscript>
+  <div id="plot-tools" hidden>
+    <div class="plot-bar">
+      <div class="map-picker">
+        <h2 id="map-title"></h2>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        <select id="preset" aria-label="Choose a map">
+          <optgroup label="Basins of attraction">
+            <option value="(2*z^3 + 1)/(3*z^2)">Newton · z³ − 1</option>
+            <option value="(3*z^4 + 1)/(4*z^3)">Newton · z⁴ − 1</option>
+            <option value="(4*z^5 + 1)/(5*z^4)">Newton · z⁵ − 1</option>
+            <option value="(2*z^3 + 1)/(3*z^2 + c)">Newton · z³ + cz − 1</option>
+            <option value="(2*z^3 - c)/(3*z^2)">Newton · z³ + c</option>
+            <option value="(z^2 + c)/(2*z)">(z² + c) / (2z)</option>
+            <option value="(2*z^3 - c*z + 1)/(3*z^2 + c)">Cubic rational map</option>
+            <option value="z^2/(z^2 + 1)">z² / (z² + 1)</option>
+          </optgroup>
+          <optgroup label="Escape time">
+            <option value="z^2 + c" data-mode="julia">Julia · z² + c</option>
+            <option value="z^2 + c" data-mode="mandel">Mandelbrot set</option>
+          </optgroup>
+          <option value="">Custom map</option>
+        </select>
+      </div>
+      <div class="view-actions">
+        <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/></svg>
+        </button>
+        <span id="zoom"></span>
+        <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
+        </button>
+        <button id="reset" type="button" aria-label="Reset view" title="Reset view (R)">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10A8.5 8.5 0 1 1 5 17"/></svg>
+        </button>
+      </div>
+    </div>
+    <canvas id="plot" width="600" height="400" tabindex="0" aria-label="Complex plane" aria-describedby="plot-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - R">Interactive plot of an iterated complex map.</canvas>
+    <div class="plot-caption">
+      <span>Centre <span id="centre"></span></span>
+      <span id="plot-help">Drag to pan<span class="mouse-help"> · Shift + scroll to zoom</span><span class="key-help"> · Arrow keys to pan · + / − to zoom · R to reset</span></span>
+    </div>
+    <div class="settings">
+      <div class="control-row">
+        <span class="field-name" id="view-name">View</span>
+        <div id="view" role="group" aria-labelledby="view-name">
+          <button type="button" data-mode="basin" aria-pressed="true">Basins</button>
+          <button type="button" data-mode="julia" aria-pressed="false">Escape time</button>
+          <button type="button" data-mode="mandel" aria-pressed="false">Parameter plane</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <label class="field-name" for="expression">Iteration map</label>
+        <div>
+          <div class="formula">
+            <span aria-hidden="true">z ↦</span>
+            <input id="expression" maxlength="180" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="plot-error" enterkeyhint="done">
+          </div>
+          <p id="plot-error" role="alert"></p>
+        </div>
+      </div>
+      <div id="parameter-row" class="control-row" hidden>
+        <span class="field-name">Parameter <i>c</i></span>
+        <div>
+          <div class="complex-input">
+            <label>Re <input id="real" type="number" step="0.01" value="-0.4" aria-label="Real part of c"></label>
+            <label>Im <input id="imaginary" type="number" step="0.01" value="0.6" aria-label="Imaginary part of c"></label>
+          </div>
+          <p class="mouse-help">Shift-drag or double-click the plot to set <i>c</i>.</p>
+        </div>
+      </div>
+      <div id="roots-row" class="control-row">
+        <span class="field-name">Fixed points</span>
+        <div id="roots"></div>
+      </div>
+      <div id="palette-row" class="control-row" hidden>
+        <span class="field-name" id="palette-name">Palette</span>
+        <div id="palette" role="group" aria-labelledby="palette-name">
+          <button type="button" aria-label="Aurora" title="Aurora" aria-pressed="true"></button>
+          <button type="button" aria-label="Ember" title="Ember" aria-pressed="false"></button>
+          <button type="button" aria-label="Ice" title="Ice" aria-pressed="false"></button>
+          <button type="button" aria-label="Violet" title="Violet" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="control-row">
+        <label class="field-name" for="iterations">Iterations</label>
+        <div class="iteration-range">
+          <input id="iterations" type="range" min="20" max="800" step="10" value="120">
+          <output for="iterations" id="iteration-count">120</output>
+        </div>
+      </div>
+      <label id="shade-row"><input type="checkbox" id="shade" checked> Shade by convergence speed</label>
+    </div>
+  </div>
+</section>

@@ -13,7 +13,7 @@
 | Photography and design | [portfolio.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/portfolio.md) |
 | Julia sets talk and links | [julia-sets.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/julia-sets.md) |
 | CDynamics project page | [cdynamics.md](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/cdynamics.md) |
-| Orbit web app | [cdynamics/orbit/index.html](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/cdynamics/orbit/index.html) |
+| CDynamics controls and presets | [_includes/cdynamics.html](https://github.com/kanak-sudo/kanak-sudo.github.io/edit/master/_includes/cdynamics.html) |
 
 The part between the two `---` lines holds page settings and structured lists. The rest is ordinary Markdown. The homepage About paragraph is at the bottom of the file.
 
@@ -83,7 +83,7 @@ A few albums I’ve enjoyed.
 
 An `order` number automatically puts a page in the header. Remove the number and its key to keep a page accessible only by link.
 
-The portrait is [assets/kanak.png](assets/kanak.png). Replace it with a square image or change `photo` on the homepage. To replace Orbit without breaking links, keep the app at `cdynamics/orbit/index.html`.
+The portrait is [assets/kanak.png](assets/kanak.png). Replace it with a square image or change `photo` on the homepage. The interactive plot appears below the text in [cdynamics.md](cdynamics.md) when `explorer: true` is set. Edit the preset names and formulas in [the controls](_includes/cdynamics.html), the appearance in [cdynamics.css](assets/cdynamics.css) and the plotting code in [cdynamics.js](assets/cdynamics.js). The old Orbit address redirects to [the plot](https://kanak-sudo.github.io/cdynamics/#explorer).
 
 ## Local preview
 

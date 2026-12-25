@@ -1,0 +1,130 @@
+/* The plot follows the page column and shares its type, spacing and theme. */
+#explorer {
+  margin-top: var(--s8);
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--ink);
+}
+#explorer input, #explorer select { font: inherit; color: inherit; min-width: 0; margin: 0; }
+.plot-bar, .plot-caption, .map-picker, .view-actions, .view-actions button,
+#view, #roots, #roots span, #palette, .formula, .complex-input, .complex-input label,
+.iteration-range, #shade-row { display: flex; align-items: center; }
+.plot-bar, .plot-caption { justify-content: space-between; gap: var(--s2); }
+.plot-bar { margin-bottom: var(--s3); }
+.map-picker { position: relative; min-height: var(--s10); gap: var(--s2); min-width: 0; }
+.map-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.map-picker:focus-within { outline: 2px solid var(--ink); outline-offset: var(--s1); }
+#map-title { font-variant-numeric: normal; }
+.view-actions { flex-shrink: 0; }
+.view-actions button {
+  width: var(--s10);
+  height: var(--s10);
+  justify-content: center;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+.view-actions button:hover { background: var(--soft); }
+.view-actions button:disabled { opacity: .35; cursor: default; }
+#zoom { min-width: var(--s10); text-align: center; font-size: var(--ui); }
+#plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--s2);
+  background: var(--soft);
+  cursor: grab;
+  touch-action: none;
+}
+#plot:active { cursor: grabbing; }
+.plot-caption, .complex-input + p, #plot-error {
+  color: var(--muted);
+  font-size: var(--ui);
+  line-height: var(--line-small);
+  margin-top: var(--s2);
+}
+.plot-caption { flex-wrap: wrap; row-gap: var(--s1); }
+#centre { color: var(--body); margin-left: var(--s1); }
+.key-help, #plot:focus-visible + .plot-caption .mouse-help { display: none; }
+#plot:focus-visible + .plot-caption .key-help { display: inline; }
+.settings { margin-top: var(--s6); display: grid; gap: var(--s4); }
+.control-row {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  gap: var(--column-gap);
+  align-items: baseline;
+}
+.field-name { color: var(--muted); font-size: var(--ui); }
+#view, #roots, #palette { flex-wrap: wrap; gap: var(--s1) var(--s5); }
+#view button { color: var(--body); min-height: var(--s10); }
+#view button[aria-pressed="true"], #view button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: var(--s1);
+}
+#view button[aria-pressed="true"] { font-weight: var(--semibold); }
+.formula, .complex-input label {
+  gap: var(--s3);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-color);
+  border-radius: var(--s2);
+  color: var(--muted);
+  font-size: var(--body-size);
+  min-width: 0;
+}
+#explorer .formula input, #explorer .complex-input input {
+  width: 100%;
+  min-height: var(--s10);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.formula span { white-space: nowrap; }
+.formula:focus-within, .complex-input label:focus-within { border-color: var(--ink); }
+.complex-input { gap: var(--s3); }
+.complex-input label { flex: 1; }
+#plot-error { color: light-dark(#a93525, #ff9989); }
+#plot-error:empty { display: none; }
+#roots { gap: var(--s2) var(--s4); font-size: var(--ui); }
+#roots span { gap: var(--s2); white-space: nowrap; }
+#roots span::before {
+  content: "";
+  width: var(--s3);
+  height: var(--s3);
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1);
+}
+#palette button { width: var(--s10); height: var(--s6); border-radius: var(--s1); }
+#palette button[aria-pressed="true"] { outline: 1px solid currentColor; outline-offset: 3px; }
+#palette button:nth-child(1) { background: linear-gradient(105deg,#8cc72c,#096c9f,#87f5cc); }
+#palette button:nth-child(2) { background: linear-gradient(105deg,#110c15,#be481f,#ffae62); }
+#palette button:nth-child(3) { background: linear-gradient(105deg,#081333,#bce5ff); }
+#palette button:nth-child(4) { background: linear-gradient(105deg,#140c21,#c88aff); }
+.iteration-range { gap: var(--s4); }
+.iteration-range input { flex: 1; cursor: pointer; min-height: var(--s6); }
+.iteration-range output { width: 3ch; text-align: right; }
+#shade-row { gap: var(--s2); margin-left: calc(var(--label-width) + var(--column-gap)); cursor: pointer; width: fit-content; }
+#shade { width: var(--s4); height: var(--s4); cursor: pointer; }
+@media (pointer: coarse) {
+  .mouse-help { display: none; }
+  .formula, .complex-input label { font-size: 1rem; }
+}
+@media (max-width: 35rem) {
+  #plot { aspect-ratio: 5 / 4; }
+  .control-row { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .settings { gap: var(--s5); }
+  #shade-row { margin-left: 0; }
+  #view { column-gap: var(--s4); }
+  #view button { min-height: var(--s8); }
+  #plot-help { font-size: var(--small); }
+}
+@media (max-width: 24rem) {
+  .view-actions button { width: var(--s8); }
+  #zoom { min-width: var(--s8); }
+  #view { column-gap: var(--s3); font-size: var(--ui); }
+}
+@media print {
+  .view-actions, .map-picker svg, #plot-help, #shade-row { display: none; }
+}
