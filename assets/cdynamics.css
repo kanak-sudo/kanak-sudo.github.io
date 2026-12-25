@@ -83,7 +83,8 @@
 .formula span { white-space: nowrap; }
 .formula:focus-within, .complex-input label:focus-within { border-color: var(--ink); }
 .complex-input { gap: var(--s3); }
-.complex-input label { flex: 1; }
+.complex-input label { flex: 1; white-space: nowrap; }
+.complex-input input { flex: 1 1 0; }
 #plot-error { color: light-dark(#a93525, #ff9989); }
 #plot-error:empty { display: none; }
 #roots { gap: var(--s2) var(--s4); font-size: var(--ui); }
@@ -122,6 +123,8 @@
 }
 @media (max-width: 24rem) {
   .view-actions button { width: var(--s8); }
+  .complex-input label { gap: var(--s2); padding: 0 var(--s2); }
+  #map-title { font-size: var(--body-size); line-height: var(--line-small); }
   #zoom { min-width: var(--s8); }
   #view { column-gap: var(--s3); font-size: var(--ui); }
 }
