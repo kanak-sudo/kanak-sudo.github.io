@@ -1,6 +1,6 @@
 ---
 layout: profile
-title: Some PDFs and Links
+title: PDFs
 order: 2
 permalink: /notes/
 description: Course notes, question papers, assignments and other mathematical resources.
