@@ -26,6 +26,6 @@ description: Course notes, question papers, assignments and other mathematical r
 
 Here are some websites that I visit very often.
 
-1. Daily-Game Stack: [Krillion](url) | [Wonderhop](url) | [Noillirk](url) | [Farflung](url) | [Eatlas](url) | [Wordle](url) | [Squardle](url) | [Poople](url) | [NYT Connections](url) | [4x3](url) | [Fermi](url)
+1. Daily-Game Stack: [Krillion](url), [Wonderhop](url), [Noillirk](url), [Farflung](url), [Eatlas](url), [Wordle](url), [Squardle](url), [Poople](url), [Connections](url), [4x3](url), [Fermi](url)
    
 2. I'll add some more soon.
